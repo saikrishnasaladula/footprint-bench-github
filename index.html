@@ -1,16 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Footprint Bench</title>
+<meta name="description" content="Make KiCad footprints (.kicad_mod) from datasheet package dimensions, with IPC-7351B land patterns and pad coordinates for manual design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔩</text></svg>">
+<title>Footprint Bench: KiCad footprint from datasheet dimensions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<h1>Footprint Bench</h1>
-<form id="package-form"></form>
-<div id="diagram"></div>
-<pre id="output"></pre>
+<header class="top"><h1>Footprint Bench</h1><p>Enter the package dimensions from the datasheet. Get a KiCad footprint file, or the coordinates to draw it yourself.</p></header>
+<main class="app">
+  <section class="card">
+    <h2><span class="padnum">1</span>Datasheet dimensions</h2>
+    <div class="tiles" id="tiles" role="group" aria-label="Package type"></div>
+    <p class="sub" id="tplSub"></p>
+    <figure class="diag" id="diag"></figure>
+    <div id="fields"></div>
+    <p class="note">All dimensions in mm. For min/max fields, use the datasheet’s min and max columns; if it only gives one value, fill in one box.</p>
+    <div class="namebox"><label for="name">Footprint name</label><input class="txt" id="name" spellcheck="false"><button type="button" class="btn link" id="resetName" hidden>Use the suggested name</button></div>
+  </section>
+  <div class="right">
+    <section>
+      <div class="board" id="board"><svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Footprint preview"></svg><div class="board-msg" id="boardMsg"></div><div class="hud" id="hud"></div><button type="button" class="fit" id="zFit">Fit</button></div>
+      <ul class="checks" id="checks"></ul>
+    </section>
+    <section class="card">
+      <h2><span class="padnum">2</span>Output</h2>
+      <div class="tabs" role="tablist"><button type="button" role="tab" data-view="kicad">KiCad file (.kicad_mod)</button><button type="button" role="tab" data-view="manual">Coordinates for manual design</button></div>
+      <div id="pKicad" role="tabpanel">
+        <p class="fname" id="fname"></p>
+        <div class="row"><button type="button" class="btn primary needg" id="saveK">Save .kicad_mod</button><button type="button" class="btn needg" id="copyK">Copy file text</button></div>
+        <div class="toast" id="tK" role="status"></div>
+        <pre class="code" id="code" tabindex="0"></pre>
+        <p class="foot">In KiCad, put the file in a folder whose name ends in .pretty, then add that folder under Preferences → Manage Footprint Libraries.</p>
+      </div>
+      <div id="pManual" role="tabpanel" hidden>
+        <div class="row"><button type="button" class="btn primary needg" id="saveM">Save pad table (.csv)</button><button type="button" class="btn needg" id="copyM">Copy as text</button></div>
+        <div class="toast" id="tM" role="status"></div>
+        <div id="manual"></div>
+        <p class="foot">In the KiCad footprint editor, place each pad and set its position, size and shape in Pad Properties using these values.</p>
+      </div>
+      <p class="foot">Pad sizes use the IPC-7351B formulas (nominal density). Compare with the manufacturer’s recommended land pattern before ordering boards.</p>
+    </section>
+  </div>
+</main>
 <script src="js/engine.js"></script>
 <script src="js/diagrams.js"></script>
 <script src="js/app.js"></script>
